@@ -1,6 +1,7 @@
 <div align="center">
 
 # 🛡️ GPL Radar
+[![Gitee](https://img.shields.io/badge/Gitee-mirror-c71d23?logo=gitee)](https://gitee.com/perrylink/gpl-radar)
 
 **A CLI tool to detect GPL license contamination in your code**
 
