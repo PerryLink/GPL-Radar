@@ -24,3 +24,4 @@ class ScanResult:
     matched_hashes: int
     similarity: float
     matches: List[Match]
+    threshold: float = 0.8

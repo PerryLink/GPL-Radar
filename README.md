@@ -47,11 +47,37 @@ pip install -e ".[dev]"
 # Scan a single file
 scan-gpl ./your_file.py
 
-# Example output:
-# 🛡️ GPL Radar Scan Results
-# Risk Score: 85/100 ⚠️
-# Matched: 3 code segments from Linux Kernel
+# Report every match whose similarity reaches 0.6 instead of the default 0.8
+scan-gpl ./your_file.py --threshold 0.6
+
+# Example output (matches include real source line numbers):
+# ⚠️  GPL CONTAMINATION DETECTED
+# 相似度: 100.0%
+# 匹配的 Hash 数量: 19/19
+# 文件: tests/fixtures/structural_sample.c
+# 匹配的代码段:
+#   - 行 3-5 (疑似来源: kernel/sched/core.c 行 6992-6997)
 ```
+
+#### Fingerprint database
+
+A pre-built fingerprint database generated from the Linux Kernel **v5.4** files
+listed in [`scripts/kernel_files.txt`](scripts/kernel_files.txt) is bundled at
+`src/gpl_radar/data/` (`.pkl` hashes + compact `metadata.json`). If the
+database is missing, empty, or corrupt, the CLI exits with a non-zero status
+instead of reporting a clean scan.
+
+To regenerate it (requires network access and `requests`, which is in the
+`dev` extras):
+
+```bash
+python scripts/generate_db.py
+# If direct GitHub access is slow, use a mirror prefix:
+python scripts/generate_db.py --proxy-prefix https://gh-proxy.com/
+```
+
+Only structural token hashes and source line metadata are stored; kernel source
+code itself is not included in this repository.
 
 ### 📁 Project Structure
 
@@ -68,8 +94,9 @@ gpl-radar/
 │   └── test_renamed_vars.py
 ├── scripts/                 # Utility scripts
 │   └── generate_db.py      # Database generation
-├── data/                    # Fingerprint database
-│   └── linux_kernel_hashes.bin
+├── src/gpl_radar/data/      # Bundled fingerprint database
+│   ├── linux_kernel_hashes.pkl
+│   └── metadata.json
 ├── pyproject.toml          # Project configuration
 ├── README.md               # This file
 ├── LICENSE                 # Apache 2.0 License
@@ -118,11 +145,33 @@ pip install -e ".[dev]"
 # 扫描单个文件
 scan-gpl ./your_file.py
 
-# 示例输出:
-# 🛡️ GPL Radar 扫描结果
-# 风险分数: 85/100 ⚠️
-# 匹配: 3 段来自 Linux Kernel 的代码
+# 自定义阈值（默认 0.8）
+scan-gpl ./your_file.py --threshold 0.6
+
+# 示例输出（匹配会给出源码真实行号）:
+# ⚠️  GPL CONTAMINATION DETECTED
+# 相似度: 100.0%
+# 匹配的 Hash 数量: 19/19
+# 匹配的代码段:
+#   - 行 3-5 (疑似来源: kernel/sched/core.c 行 6992-6997)
 ```
+
+#### 指纹数据库
+
+仓库随包提供基于 Linux Kernel **v5.4**（文件清单见
+[`scripts/kernel_files.txt`](scripts/kernel_files.txt)）预生成的指纹库，位于
+`src/gpl_radar/data/`（`.pkl` 哈希集合 + 紧凑 `metadata.json`）。指纹库缺失、
+为空或损坏时，CLI 会以非 0 退出码报错，而不会报告“未检测到 GPL 污染”。
+
+重新生成（需要联网并安装 `requests`，已在 `dev` extras 中）：
+
+```bash
+python scripts/generate_db.py
+# 直连 GitHub 较慢时可使用镜像前缀：
+python scripts/generate_db.py --proxy-prefix https://gh-proxy.com/
+```
+
+仓库只保存结构 Token 指纹与源码行号元数据，不包含 Linux Kernel 源码本身。
 
 ### 📁 项目结构
 
@@ -139,8 +188,9 @@ gpl-radar/
 │   └── test_renamed_vars.py
 ├── scripts/                 # 实用脚本
 │   └── generate_db.py      # 数据库生成
-├── data/                    # 指纹数据库
-│   └── linux_kernel_hashes.bin
+├── src/gpl_radar/data/      # 随包指纹数据库
+│   ├── linux_kernel_hashes.pkl
+│   └── metadata.json
 ├── pyproject.toml          # 项目配置
 ├── README.md               # 本文件
 ├── LICENSE                 # Apache 2.0 许可证

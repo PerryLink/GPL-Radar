@@ -2,7 +2,7 @@
 name = "gpl-radar"
 version = "0.1.0"
 description = "Detect GPL-tainted code snippets in your codebase"
-requires-python = ">=3.8"
+requires-python = ">=3.9"
 dependencies = [
     "typer>=0.9.0",
     "rich>=13.0.0",
@@ -22,3 +22,9 @@ scan-gpl = "gpl_radar.cli:app"
 [build-system]
 requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+gpl_radar = ["data/*.pkl", "data/*.json"]

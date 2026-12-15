@@ -36,7 +36,7 @@ scan-gpl ./test_file.py
 2. **K-Gram 切分**: 将 Token 序列切分为长度为 K 的滑动窗口
 3. **Hash 计算**: 计算每个窗口的 Rolling Hash 值
 4. **指纹比对**: 与预置的 GPL 高危指纹库进行 O(1) 比对
-5. **风险评分**: 累加污染分数,超过阈值(80%)时触发红色警报
+5. **风险评分**: 累加污染分数,超过阈值(--threshold,默认 0.8)时触发红色警报
 
 ### 关键模块职责
 
@@ -46,7 +46,8 @@ scan-gpl ./test_file.py
   - Rolling Hash 计算
   - K-Gram 窗口生成
 - **database.py**: 指纹库管理
-  - 加载 `data/linux_kernel_hashes.bin`
+  - 加载 `src/gpl_radar/data/linux_kernel_hashes.pkl` 与 `metadata.json`
+  - 数据库缺失/为空时抛出明确错误,CLI 非 0 退出
   - 提供 O(1) Hash 查询接口
 - **reporter.py**: 使用 Rich 库渲染终端警报
   - 红色高危面板
@@ -55,9 +56,10 @@ scan-gpl ./test_file.py
 ### 数据库策略
 
 MVP 阶段采用"精简样本库"策略:
-- 只选取 Linux Kernel 中最常被引用的 50 个核心文件
+- 只选取 Linux Kernel 中被引用的核心文件（清单见 `scripts/kernel_files.txt`，当前基于 v5.4）
 - 包括:调度器、USB 驱动核心、内存管理核心等
-- 通过 `scripts/generate_db.py` 预生成 Hash 指纹存储为二进制文件
+- 通过 `scripts/generate_db.py` 预生成 Hash 指纹存储为二进制文件与紧凑元数据
+- Token 指纹使用 `blake2b` 确定性哈希，不使用 Python 进程随机化的 `hash()`
 
 ### 核心依赖
 
@@ -83,7 +85,7 @@ MVP 阶段采用"精简样本库"策略:
 **Must-Have**:
 - 内置 Linux Kernel 核心代码指纹库
 - 支持扫描单个 Python/C/JS 文件
-- 相似度 >80% 时输出红色警报及行号
+- 相似度达到 `--threshold`（默认 0.8）时输出红色警报及源码真实行号
 
 **暂不实现**:
 - 扫描整个文件夹/Git 仓库
