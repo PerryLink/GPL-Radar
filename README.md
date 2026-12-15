@@ -18,11 +18,11 @@
 <a name="english"></a>
 ## 🌟 Overview
 
-GPL Radar is a powerful CLI tool designed to detect potential GPL license contamination in your codebase. It uses advanced algorithms (Rolling Hash + Winnowing) to identify code similarities even when variable names have been modified.
+GPL Radar is a powerful CLI tool designed to detect potential GPL license contamination in your codebase. It uses rolling hashes over structural token k-grams to identify code similarities even when variable names have been modified.
 
 ### ✨ Key Features
 
-- **🎯 High Precision Detection**: Rolling Hash + Winnowing algorithm identifies code similarity even with renamed variables
+- **🎯 High Precision Detection**: rolling hashes over structural token k-grams identify code similarity even with renamed variables
 - **⚡ Fast Scanning**: Single file scan time < 10ms
 - **📊 Rich Reporting**: Colorful terminal output with risk scores and matched code snippets
 - **🔍 Pre-built Database**: Built-in fingerprint database of Linux Kernel core code
@@ -79,6 +79,12 @@ python scripts/generate_db.py --proxy-prefix https://gh-proxy.com/
 Only structural token hashes and source line metadata are stored; kernel source
 code itself is not included in this repository.
 
+**Database provenance and licence.** The bundled fingerprint database is derived from
+Linux Kernel v5.4, which is distributed under GPL-2.0. The data carries its own
+GPL-2.0 notice (`src/gpl_radar/data/COPYING`) and attribution (`NOTICE.md`); the
+Python source and documentation remain Apache-2.0 (see `LICENSE`). Review GPL-2.0
+obligations before redistributing this repository or a built package as a whole.
+
 ### 📁 Project Structure
 
 ```
@@ -116,11 +122,11 @@ gpl-radar/
 <a name="中文"></a>
 ## 🌟 项目概述
 
-GPL Radar 是一个强大的 CLI 工具，用于检测代码中潜在的 GPL 协议污染。它使用高级算法（Rolling Hash + Winnowing）来识别代码相似性，即使在变量名被修改的情况下也能有效工作。
+GPL Radar 是一个强大的 CLI 工具，用于检测代码中潜在的 GPL 协议污染。它使用基于结构 Token k-gram 的滚动哈希来识别代码相似性，即使在变量名被修改的情况下也能有效工作。
 
 ### ✨ 核心特性
 
-- **🎯 高精度检测**: Rolling Hash + Winnowing 算法，即使变量被重命名也能识别代码相似性
+- **🎯 高精度检测**: 基于结构 Token k-gram 的滚动哈希，即使变量被重命名也能识别代码相似性
 - **⚡ 极速扫描**: 单文件扫描时间 < 10ms
 - **📊 丰富的报告**: 彩色终端输出，包含风险分数和匹配的代码片段
 - **🔍 预置数据库**: 内置 Linux Kernel 核心代码指纹库
@@ -172,6 +178,10 @@ python scripts/generate_db.py --proxy-prefix https://gh-proxy.com/
 ```
 
 仓库只保存结构 Token 指纹与源码行号元数据，不包含 Linux Kernel 源码本身。
+
+**指纹库来源与许可。** 随包指纹库派生自 Linux Kernel v5.4（GPL-2.0）。数据部分
+附带 GPL-2.0 许可文本（`src/gpl_radar/data/COPYING`）与署名说明（`NOTICE.md`）；
+Python 源码与文档仍为 Apache-2.0（见 `LICENSE`）。整体再分发前请核对 GPL-2.0 义务。
 
 ### 📁 项目结构
 

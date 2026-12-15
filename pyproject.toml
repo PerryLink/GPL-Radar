@@ -27,4 +27,4 @@ build-backend = "setuptools.build_meta"
 where = ["src"]
 
 [tool.setuptools.package-data]
-gpl_radar = ["data/*.pkl", "data/*.json"]
+gpl_radar = ["data/*.pkl", "data/*.json", "data/COPYING", "data/NOTICE.md"]

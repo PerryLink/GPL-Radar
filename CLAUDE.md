@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 项目概述
 
-**gpl-radar** 是一个 CLI 工具,用于检测代码中是否包含 GPL 协议污染的代码片段。核心功能是通过 Rolling Hash + Winnowing 算法,即使在变量名被修改的情况下,也能识别出与 GPL 代码库(如 Linux Kernel)高度相似的代码段。
+**gpl-radar** 是一个 CLI 工具,用于检测代码中是否包含 GPL 协议污染的代码片段。核心功能是通过 基于结构 Token k-gram 的滚动哈希算法,即使在变量名被修改的情况下,也能识别出与 GPL 代码库(如 Linux Kernel)高度相似的代码段。
 
 **核心命令**: `scan-gpl <file_path>`
 
