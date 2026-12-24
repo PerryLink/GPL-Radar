@@ -3,6 +3,7 @@ from pathlib import Path
 from .analyzer import tokenize_code_with_lines, compute_rolling_hash
 from .database import FingerprintDatabase, FingerprintDatabaseError
 from .reporter import report_result
+from .sarif import format_json, format_sarif
 from .models import ScanResult, Match
 
 app = typer.Typer()
@@ -18,14 +19,25 @@ def scan(
         0.8, min=0.0, max=1.0, help="相似度阈值（达到该值即判定为 GPL 污染）"
     ),
     k: int = typer.Option(10, min=1, help="K-Gram 窗口大小"),
+    output_format: str = typer.Option(
+        "text", "--format", help="输出格式: text, json, sarif"
+    ),
+    fail_on_match: bool = typer.Option(
+        False,
+        "--fail-on-match",
+        help="达到污染阈值时返回退出码 1（适用于 CI / pre-commit 门禁）",
+    ),
 ):
     """扫描文件中的 GPL 协议污染"""
+    if output_format not in {"text", "json", "sarif"}:
+        typer.echo(f"错误: 不支持的输出格式 {output_format}（可选: text, json, sarif）", err=True)
+        raise typer.Exit(code=2)
 
     # 读取文件
     path = Path(file_path)
     if not path.exists():
         typer.echo(f"错误: 文件不存在 {file_path}", err=True)
-        raise typer.Exit(1)
+        raise typer.Exit(code=2)
 
     code = path.read_text(encoding='utf-8', errors='ignore')
 
@@ -48,7 +60,7 @@ def scan(
         db = FingerprintDatabase(str(db_path), str(meta_path))
     except FingerprintDatabaseError as exc:
         typer.echo(f"错误: {exc}", err=True)
-        raise typer.Exit(code=1)
+        raise typer.Exit(code=2)
 
     # 分析代码
     token_positions = tokenize_code_with_lines(code, language)
@@ -84,7 +96,15 @@ def scan(
     )
 
     # 输出结果
-    report_result(result)
+    if output_format == "json":
+        typer.echo(format_json(result))
+    elif output_format == "sarif":
+        typer.echo(format_sarif(result))
+    else:
+        report_result(result)
+
+    if fail_on_match and similarity >= threshold:
+        raise typer.Exit(code=1)
 
 
 if __name__ == "__main__":

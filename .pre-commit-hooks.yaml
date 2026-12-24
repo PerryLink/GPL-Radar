@@ -1,0 +1,8 @@
+- id: gpl-radar
+  name: GPL-Radar copyleft snippet check
+  description: Detect GPL-tainted code snippets using Winnowing/rolling-hash fingerprinting
+  entry: scan-gpl
+  args: ["--fail-on-match"]
+  language: python
+  types: [text]
+  pass_filenames: true
